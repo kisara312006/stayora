@@ -279,6 +279,106 @@ service cloud.firestore {
       allow write: if false;
     }
 
+        // ---------- chat: conversations and messages ----------
+    // A conversation's document ID is "<listingId>_<seekerId>".
+
+    // Which "last read" field belongs to the person making this request
+    function myReadField(c) {
+      return request.auth.uid == c.ownerId ? 'ownerReadAt' : 'seekerReadAt';
+    }
+
+    // A seeker may only start a chat on a real, public listing that is not their own,
+    // and the names stored on the chat must match the listing.
+    function chatListingOk(d) {
+      let listing = get(/databases/$(database)/documents/accommodations/$(d.listingId)).data;
+      return listing.status == 'published'
+        && listing.isPaused == false
+        && listing.isDemo == false
+        && listing.ownerId == d.ownerId
+        && listing.ownerId != request.auth.uid
+        && listing.title == d.listingTitle
+        && listing.ownerDisplayName == d.ownerName;
+    }
+
+    function conversationAfter(conversationId) {
+      return getAfter(/databases/$(database)/documents/conversations/$(conversationId)).data;
+    }
+
+    match /conversations/{conversationId} {
+      // Opening one chat. A person may also check whether THEIR OWN chat exists yet.
+      allow get: if isSignedIn() && (
+        (resource != null && request.auth.uid in resource.data.participants)
+        || (resource == null && conversationId.matches('.+_' + request.auth.uid))
+      );
+
+      // Listing chats: the query must filter on the person's own ID.
+      allow list: if isSignedIn() && request.auth.uid in resource.data.participants;
+
+      // Only seekers start a chat, and they do it by sending the first message.
+      allow create: if isActiveUser()
+        && request.resource.data.keys().hasOnly([
+          'listingId', 'listingTitle', 'ownerId', 'ownerName', 'seekerId', 'seekerName',
+          'participants', 'lastMessage', 'lastMessageAt', 'lastSenderId',
+          'ownerReadAt', 'seekerReadAt', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'listingId', 'listingTitle', 'ownerId', 'ownerName', 'seekerId', 'seekerName',
+          'participants', 'lastMessage', 'lastMessageAt', 'lastSenderId',
+          'ownerReadAt', 'seekerReadAt', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.listingId is string
+        && request.resource.data.seekerId == request.auth.uid
+        && conversationId == request.resource.data.listingId + '_' + request.auth.uid
+        && request.resource.data.participants == [request.resource.data.ownerId, request.auth.uid]
+        && request.resource.data.seekerName == profileOf(request.auth.uid).displayName
+        && chatListingOk(request.resource.data)
+        && isShortText(request.resource.data.lastMessage, 1, 200)
+        && request.resource.data.lastSenderId == request.auth.uid
+        && request.resource.data.lastMessageAt == request.time
+        && request.resource.data.seekerReadAt == request.time
+        && request.resource.data.ownerReadAt == null
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if isActiveUser()
+        && request.auth.uid in resource.data.participants
+        && (
+          // 1) Mark the chat as read: you can only change your own "read" time.
+          (changedKeys().hasOnly([myReadField(resource.data)])
+            && request.resource.data[myReadField(resource.data)] == request.time)
+          // 2) Send a message: the preview fields change, at most 1 message every 2 seconds.
+          || (changedKeys().hasOnly([
+                'lastMessage', 'lastMessageAt', 'lastSenderId', 'updatedAt',
+                myReadField(resource.data)
+              ])
+            && changedKeys().hasAll(['lastMessageAt', 'updatedAt'])
+            && request.resource.data.lastSenderId == request.auth.uid
+            && request.resource.data.lastMessageAt == request.time
+            && request.resource.data.updatedAt == request.time
+            && isShortText(request.resource.data.lastMessage, 1, 200)
+            && request.time > resource.data.lastMessageAt + duration.value(2, 's'))
+        );
+
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        allow read: if isSignedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participants;
+
+        // A message must come with the matching update of the conversation (same batch).
+        allow create: if isActiveUser()
+          && request.auth.uid in conversationAfter(conversationId).participants
+          && request.resource.data.keys().hasOnly(['senderId', 'text', 'createdAt'])
+          && request.resource.data.senderId == request.auth.uid
+          && isShortText(request.resource.data.text, 1, 1000)
+          && request.resource.data.createdAt == request.time
+          && conversationAfter(conversationId).lastMessageAt == request.time;
+
+        // Messages can never be edited or deleted from the browser.
+        allow update, delete: if false;
+      }
+    }
+
     // Any collection not listed above is denied by default.
   }
 }

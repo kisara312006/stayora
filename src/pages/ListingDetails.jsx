@@ -25,6 +25,7 @@ import {
   roomTypeLabel,
 } from '../utils/listingHelpers'
 import { genderPolicies } from '../config/listingOptions'
+import ListingChat from '../components/chat/ListingChat'
 
 const availabilityStyles = {
   available: 'bg-navy/10 text-ink',
@@ -292,6 +293,7 @@ function ListingView({ listing }) {
             </div>
           </div>
 
+                    <ListingChat listing={listing} />
           <div className="rounded-2xl border border-gold bg-surface p-5 text-sm">
             <p className="flex items-center gap-2 font-semibold text-ink">
               <ShieldAlert className="h-5 w-5 text-gold" aria-hidden="true" />
