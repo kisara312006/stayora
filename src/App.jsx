@@ -13,6 +13,7 @@ import CompleteProfile from './pages/CompleteProfile'
 import Profile from './pages/Profile'
 import OwnerDashboard from './pages/OwnerDashboard'
 import OwnerListingEditor from './pages/OwnerListingEditor'
+import Messages from './pages/Messages'
 import NotFound from './pages/NotFound'
 import PlaceholderPage from './pages/PlaceholderPage'
 import FirebaseCheck from './pages/FirebaseCheck'
@@ -67,6 +68,24 @@ export default function App() {
           element={
             <ProtectedRoute role="owner">
               <OwnerListingEditor />
+            </ProtectedRoute>
+          }
+        />
+
+                {/* Messages */}
+        <Route
+          path="messages"
+          element={
+            <ProtectedRoute>
+              <Messages />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="messages/:conversationId"
+          element={
+            <ProtectedRoute>
+              <Messages />
             </ProtectedRoute>
           }
         />

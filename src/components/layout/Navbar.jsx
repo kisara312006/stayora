@@ -124,6 +124,11 @@ export default function Navbar() {
                       My account
                     </NavLink>
                   </li>
+                                    <li>
+                    <NavLink to="/messages" className={linkClass} onClick={closeMenu}>
+                      Messages
+                    </NavLink>
+                  </li>
                   {profile?.role === 'owner' && (
                     <li>
                       <NavLink to="/owner" className={linkClass} onClick={closeMenu}>
