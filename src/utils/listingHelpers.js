@@ -12,6 +12,8 @@ export const roomTypeLabel = (id) => roomTypeLabels[id] ?? id
 // Availability comes ONLY from the owner's latest room count.
 // A listing existing in the database never means it is available.
 export function getAvailability(listing) {
+  if (listing.availabilityStatus === 'rented') return { key: 'full', label: 'No longer available' }
+  if (listing.availabilityStatus === 'reserved') return { key: 'limited', label: 'Reserved' }
   const rooms = listing.availableRooms ?? 0
   if (rooms <= 0) return { key: 'full', label: 'Currently full' }
   if (rooms === 1) return { key: 'limited', label: 'Few rooms left' }

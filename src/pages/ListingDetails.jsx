@@ -26,6 +26,7 @@ import {
 } from '../utils/listingHelpers'
 import { genderPolicies } from '../config/listingOptions'
 import ListingChat from '../components/chat/ListingChat'
+import ReserveForViewing from '../components/reservations/ReserveForViewing'
 
 const availabilityStyles = {
   available: 'bg-navy/10 text-ink',
@@ -293,6 +294,7 @@ function ListingView({ listing }) {
             </div>
           </div>
 
+          <ReserveForViewing listing={listing} />
                     <ListingChat listing={listing} />
           <div className="rounded-2xl border border-gold bg-surface p-5 text-sm">
             <p className="flex items-center gap-2 font-semibold text-ink">

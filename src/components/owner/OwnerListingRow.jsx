@@ -7,14 +7,19 @@ import AvailabilityControls from './AvailabilityControls'
 import { formatLKR } from '../../utils/format'
 import { propertyTypeLabel } from '../../utils/listingHelpers'
 import { listingStatusKey } from '../../utils/ownerStatus'
-import { setListingPaused, setListingStatus } from '../../services/listingService'
+import { setListingStatus } from '../../services/listingService'
+import {
+  deactivateListing,
+  reactivateListing,
+  relistListing,
+} from '../../services/reservationService'
 
 const statusNotes = {
   draft: 'Only you can see this. Submit it for review when it is ready.',
   pending: 'Waiting for review. It is not public yet.',
   changesRequested: 'The reviewer asked for changes. Edit the listing and submit it again.',
   live: 'Visible to everyone in search results.',
-  paused: 'Hidden from search until you resume it.',
+  paused: 'Deactivated. Hidden from search until you reactivate it.',
   rejected: 'This listing was not approved. You can edit it and submit it again.',
   archived: 'Hidden and kept for your records. Restore it to edit it again.',
   removed: 'This listing was removed by an administrator.',
@@ -23,12 +28,15 @@ const statusNotes = {
 export default function OwnerListingRow({ listing }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [confirmArchive, setConfirmArchive] = useState(false)
+  const [confirm, setConfirm] = useState(null) // 'archive' | 'deactivate'
 
   const key = listingStatusKey(listing)
   const isPublished = listing.status === 'published'
   const canEdit = listing.status !== 'archived' && listing.status !== 'removed'
   const showNote = listing.moderationNote && ['rejected', 'changesRequested'].includes(key)
+  const availability = listing.availabilityStatus ?? 'available'
+  const reserved = availability === 'reserved'
+  const rented = availability === 'rented'
 
   async function run(action) {
     setBusy(true)
@@ -37,15 +45,11 @@ export default function OwnerListingRow({ listing }) {
       await action()
     } catch (caught) {
       console.error('Listing action failed:', caught.code ?? caught.message)
-      setError('That did not work. Please try again.')
+      setError(caught.message || 'That did not work. Please try again.')
     } finally {
       setBusy(false)
+      setConfirm(null)
     }
-  }
-
-  async function handleArchive() {
-    await run(() => setListingStatus(listing.id, 'archived'))
-    setConfirmArchive(false)
   }
 
   return (
@@ -64,6 +68,16 @@ export default function OwnerListingRow({ listing }) {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <StatusChip listing={listing} />
+            {reserved && (
+              <span className="rounded-full bg-gold/40 px-2.5 py-0.5 text-xs font-semibold text-ink">
+                Reserved
+              </span>
+            )}
+            {rented && (
+              <span className="rounded-full bg-navy px-2.5 py-0.5 text-xs font-semibold text-white dark:bg-gold dark:text-navy">
+                Rented
+              </span>
+            )}
             <span className="text-xs font-semibold uppercase tracking-wide text-charcoal/70">
               {propertyTypeLabel(listing.propertyType)}
             </span>
@@ -78,6 +92,11 @@ export default function OwnerListingRow({ listing }) {
             <span className="text-sm font-medium text-charcoal/70"> / month</span>
           </p>
           <p className="mt-2 text-sm text-charcoal/80">{statusNotes[key]}</p>
+          {reserved && (
+            <p className="mt-1 text-sm text-charcoal/80">
+              Held for a visitor. See the Reservations section below to mark it rented or cancel.
+            </p>
+          )}
           {showNote && (
             <p className="mt-2 rounded-lg border border-gold bg-cream/60 p-3 text-sm text-charcoal">
               <strong className="text-ink">Reviewer note:</strong> {listing.moderationNote}
@@ -86,7 +105,7 @@ export default function OwnerListingRow({ listing }) {
         </div>
       </div>
 
-      {isPublished && (
+      {isPublished && !rented && (
         <div className="mt-4 border-t border-taupe pt-4">
           <AvailabilityControls listing={listing} />
         </div>
@@ -103,17 +122,36 @@ export default function OwnerListingRow({ listing }) {
             {isPublished && !listing.isPaused ? 'View public page' : 'Preview page'}
           </Button>
         )}
-        {isPublished && (
+        {isPublished && !listing.isPaused && (
+          <Button variant="outline" disabled={busy} onClick={() => setConfirm('deactivate')}>
+            Deactivate Listing
+          </Button>
+        )}
+        {isPublished && listing.isPaused && (
           <Button
             variant="outline"
             disabled={busy}
-            onClick={() => run(() => setListingPaused(listing.id, !listing.isPaused))}
+            onClick={() => run(() => reactivateListing(listing.id))}
           >
-            {listing.isPaused ? 'Resume listing' : 'Pause listing'}
+            Reactivate listing
+          </Button>
+        )}
+        {isPublished && rented && (
+          <Button
+            variant="outline"
+            disabled={busy}
+            onClick={() => run(() => relistListing(listing.id))}
+          >
+            Offer again
           </Button>
         )}
         {canEdit && (
-          <Button variant="outline" disabled={busy} onClick={() => setConfirmArchive(true)}>
+          <Button
+            variant="outline"
+            disabled={busy || reserved}
+            title={reserved ? 'Cancel or complete the reservation first' : undefined}
+            onClick={() => setConfirm('archive')}
+          >
             Archive
           </Button>
         )}
@@ -135,17 +173,37 @@ export default function OwnerListingRow({ listing }) {
       )}
 
       <ConfirmDialog
-        open={confirmArchive}
+        open={confirm === 'archive'}
         title="Archive this listing?"
         confirmLabel="Archive listing"
         busy={busy}
-        onConfirm={handleArchive}
-        onCancel={() => setConfirmArchive(false)}
+        onConfirm={() => run(() => setListingStatus(listing.id, 'archived'))}
+        onCancel={() => setConfirm(null)}
       >
         <p>
           “{listing.title}” will be hidden from everyone
-          {isPublished ? ' straight away' : ''} and kept in your archive. It is not
-          deleted, and you can restore it as a draft later.
+          {isPublished ? ' straight away' : ''} and kept in your archive. It is not deleted, and you can
+          restore it as a draft later.
+        </p>
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={confirm === 'deactivate'}
+        title="Deactivate this listing?"
+        confirmLabel="Deactivate listing"
+        busy={busy}
+        onConfirm={() => run(() => deactivateListing(listing.id))}
+        onCancel={() => setConfirm(null)}
+      >
+        {reserved && (
+          <p className="mb-2 rounded-lg border border-gold bg-cream/60 p-3 font-semibold text-ink">
+            Warning: this listing is reserved for a visitor. Deactivating will cancel that reservation and
+            tell them.
+          </p>
+        )}
+        <p>
+          The listing is removed from public search but not deleted. Any waiting requests will be closed
+          and the people told. You can reactivate it later.
         </p>
       </ConfirmDialog>
     </article>

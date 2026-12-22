@@ -88,3 +88,15 @@ achievement definitions, public contact details. Never store secrets here.
 ## auditLogs/{id}  (PRIVATE: admins read)
 Purpose: record of important admin actions (who, what, when). Server write only.
 Avoid storing unnecessary personal data.
+
+## reservations/{id}  (PRIVATE: finder, listing owner, admin read; server-only write)
+Purpose: viewing reservations. Created and changed only by Netlify Functions (Admin SDK).
+Fields: listingId, listingTitle, listingArea, finderId, finderName, finderContact{email,phone},
+ownerId, ownerName, ownerContact{email,phone} (set on acceptance), status
+('pending'|'accepted'|'rejected'|'cancelled_by_finder'|'cancelled_by_owner'|'expired'|'completed'),
+closedReason, requestedAt, respondedAt, acceptedAt, expiresAt, cancelledAt, completedAt, updatedAt.
+Consistency: accommodations.availabilityStatus ('available' | 'reserved' | 'rented', missing = available)
+and accommodations.activeReservationId change in the SAME transaction as the reservation status.
+A listing is 'reserved' only while exactly one reservation is 'accepted'. 'Inactive' is isPaused.
+Expiry: a scheduled function expires accepted reservations after the hold (72 hours) and is idempotent.
+Indexes: finderId + requestedAt desc; ownerId + requestedAt desc; status + expiresAt.

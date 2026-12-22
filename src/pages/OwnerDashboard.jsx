@@ -7,6 +7,7 @@ import LoadingScreen from '../components/ui/LoadingScreen'
 import OwnerListingRow from '../components/owner/OwnerListingRow'
 import { useAuth } from '../hooks/useAuth'
 import { useOwnerListings } from '../hooks/useOwnerListings'
+import OwnerReservations from '../components/reservations/OwnerReservations'
 
 export default function OwnerDashboard() {
   const { user, profile } = useAuth()
@@ -111,13 +112,7 @@ export default function OwnerDashboard() {
         )}
       </section>
 
-      <section className="mt-10 rounded-2xl border border-dashed border-taupe p-6 text-charcoal/80">
-        <h2 className="text-xl">Reservations</h2>
-        <p className="mt-1 text-sm">
-          Reservation requests from people who want to view your property will appear
-          here once the reservation feature is added.
-        </p>
-      </section>
+            <OwnerReservations />
     </Container>
   )
 }

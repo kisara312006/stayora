@@ -41,7 +41,9 @@ export async function fetchPublishedListings({ sortBy = 'newest', max = 60 } = {
     limit(max),
   )
   const snapshot = await getDocs(listingsQuery)
-  return snapshot.docs.map((document) => ({ id: document.id, ...document.data() }))
+    return snapshot.docs
+    .map((document) => ({ id: document.id, ...document.data() }))
+    .filter((listing) => (listing.availabilityStatus ?? 'available') === 'available')
 }
 
 // Returns the listing, or null if it does not exist or is not visible to this person.
