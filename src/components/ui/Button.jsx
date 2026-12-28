@@ -1,25 +1,21 @@
 import { Link } from 'react-router-dom'
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60'
+  'btn-liquid inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60'
 
-// "dark:" classes only apply in dark mode
+// The look of each variant lives in index.css (btn-primary, btn-success ...)
 const variants = {
-  primary:
-    'bg-navy text-white hover:bg-navy/90 dark:bg-gold dark:text-navy dark:hover:bg-gold/85',
-  gold: 'bg-gold text-ink hover:bg-gold/85',
-  outline:
-    'border border-navy text-ink hover:bg-navy hover:text-white dark:border-ink/40',
-  outlineLight: 'border border-white/40 text-white hover:bg-white/10',
+  primary: 'btn-primary',
+  gold: 'btn-gold',
+  outline: 'btn-outline',
+  outlineLight: 'btn-outline-light',
+  success: 'btn-success', // accept, confirm
+  danger: 'btn-danger', // destructive
+  dangerOutline: 'btn-danger-outline', // reject, cancel
+  warn: 'btn-warn',
 }
 
-export default function Button({
-  to,
-  variant = 'primary',
-  className = '',
-  children,
-  ...props
-}) {
+export default function Button({ to, variant = 'primary', className = '', children, ...props }) {
   const classes = `${base} ${variants[variant]} ${className}`
 
   if (to) {
@@ -29,7 +25,6 @@ export default function Button({
       </Link>
     )
   }
-
   return (
     <button className={classes} {...props}>
       {children}

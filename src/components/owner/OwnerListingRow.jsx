@@ -138,6 +138,7 @@ export default function OwnerListingRow({ listing }) {
         open={confirmArchive}
         title="Archive this listing?"
         confirmLabel="Archive listing"
+        confirmVariant="danger"
         busy={busy}
         onConfirm={handleArchive}
         onCancel={() => setConfirmArchive(false)}

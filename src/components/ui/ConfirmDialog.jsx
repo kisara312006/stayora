@@ -7,6 +7,7 @@ export default function ConfirmDialog({
   title,
   children,
   confirmLabel = 'Confirm',
+  confirmVariant = 'primary',
   busy = false,
   onConfirm,
   onCancel,
@@ -27,7 +28,7 @@ export default function ConfirmDialog({
         event.preventDefault() // Esc was pressed. Let the parent decide.
         if (!busy) onCancel()
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-taupe bg-surface p-6 text-charcoal shadow-xl backdrop:bg-black/50"
+      className="bg-surface m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl border border-taupe p-6 text-charcoal shadow-xl"
     >
       <h2 className="text-xl">{title}</h2>
       <div className="mt-3 text-sm">{children}</div>
@@ -35,7 +36,7 @@ export default function ConfirmDialog({
         <Button variant="outline" onClick={onCancel} disabled={busy}>
           Cancel
         </Button>
-        <Button onClick={onConfirm} disabled={busy}>
+        <Button variant={confirmVariant} onClick={onConfirm} disabled={busy}>
           {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
           {confirmLabel}
         </Button>

@@ -8,6 +8,13 @@ import OwnerListingRow from '../components/owner/OwnerListingRow'
 import { useAuth } from '../hooks/useAuth'
 import { useOwnerListings } from '../hooks/useOwnerListings'
 
+const tileTone = {
+  Live: 'text-ok',
+  'In review': 'text-warn',
+  Drafts: 'text-charcoal',
+  'Need attention': 'text-danger',
+}
+
 export default function OwnerDashboard() {
   const { user, profile } = useAuth()
   const location = useLocation()
@@ -55,7 +62,7 @@ export default function OwnerDashboard() {
         {tiles.map((tile) => (
           <div key={tile.label} className="rounded-2xl border border-taupe bg-surface p-4">
             <dt className="text-sm text-charcoal/70">{tile.label}</dt>
-            <dd className="mt-1 text-2xl font-bold text-ink">{loading ? '–' : tile.value}</dd>
+            <dd className={`mt-1 flex items-center gap-2 text-2xl font-bold ${tileTone[tile.label]}`}>{tile.label === 'Live' && !loading && tile.value > 0 && <i className="dot dot-live" aria-hidden="true" />}{loading ? '–' : tile.value}</dd>
           </div>
         ))}
       </dl>
