@@ -6,12 +6,13 @@ import Button from '../ui/Button'
 import ConfirmDialog from '../ui/ConfirmDialog'
 import ReservationStatusChip from './ReservationStatusChip'
 import ContactInfo from './ContactInfo'
+import HoldRing from './HoldRing'
 import { useAuth } from '../../hooks/useAuth'
 import { useFinderReservations } from '../../hooks/useReservations'
 import { useNow } from '../../hooks/useNow'
 import { cancelReservation, requestReservation } from '../../services/reservationService'
 import { formatDateTime } from '../../utils/format'
-import { closureNote, isOpen, isPastExpiry, timeLeft, statusLabel } from '../../utils/reservationHelpers'
+import { closureNote, isOpen, isPastExpiry, statusLabel } from '../../utils/reservationHelpers'
 
 function Box({ children }) {
   return (
@@ -101,7 +102,7 @@ export default function ReserveForViewing({ listing }) {
         <div className="flex flex-wrap items-center gap-2">
           <ReservationStatusChip status={active.status} />
           {active.status === 'accepted' && !past && (
-            <span className="text-xs font-semibold text-ink">Expires in: {timeLeft(active.expiresAt, now)}</span>
+            <HoldRing reservation={active} now={now} />
           )}
         </div>
 
@@ -127,7 +128,7 @@ export default function ReserveForViewing({ listing }) {
 
         {message && <Alert variant={message.type}>{message.text}</Alert>}
         {!past && (
-          <Button variant="outline" disabled={busy} onClick={() => setConfirmCancel(true)} className="w-full">
+          <Button variant="dangerOutline" disabled={busy} onClick={() => setConfirmCancel(true)} className="w-full">
             {active.status === 'pending' ? 'Cancel request' : 'Cancel Reservation'}
           </Button>
         )}
@@ -136,6 +137,7 @@ export default function ReserveForViewing({ listing }) {
           open={confirmCancel}
           title="Cancel this reservation?"
           confirmLabel="Yes, cancel it"
+          confirmVariant="danger"
           busy={busy}
           onConfirm={() => run(() => cancelReservation(active.id))}
           onCancel={() => setConfirmCancel(false)}

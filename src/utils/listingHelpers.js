@@ -9,18 +9,25 @@ export const facilityLabel = (id) => facilityLabels[id] ?? id
 export const propertyTypeLabel = (id) => propertyTypeLabels[id] ?? id
 export const roomTypeLabel = (id) => roomTypeLabels[id] ?? id
 
-// Availability comes ONLY from the owner's latest room count.
-// A listing existing in the database never means it is available.
+// Availability comes ONLY from the owner's latest update and the reservation state.
 export function getAvailability(listing) {
-  if (listing.availabilityStatus === 'rented') return { key: 'full', label: 'No longer available' }
-  if (listing.availabilityStatus === 'reserved') return { key: 'limited', label: 'Reserved' }
+  if (listing.availabilityStatus === 'rented') return { key: 'rented', label: 'No longer available' }
+  if (listing.availabilityStatus === 'reserved') return { key: 'reserved', label: 'Reserved' }
   const rooms = listing.availableRooms ?? 0
   if (rooms <= 0) return { key: 'full', label: 'Currently full' }
   if (rooms === 1) return { key: 'limited', label: 'Few rooms left' }
   return { key: 'available', label: 'Available' }
 }
 
-// Builds a wa.me link only when the number looks valid. Returns null otherwise.
+// Which chip colour each availability state uses
+export const availabilityTone = {
+  available: 'ok',
+  limited: 'warn',
+  full: 'bad',
+  reserved: 'violet',
+  rented: 'neutral',
+}
+
 export function buildWhatsAppLink(phone) {
   if (!phone) return null
   let digits = String(phone).replace(/\D/g, '')

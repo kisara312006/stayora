@@ -6,6 +6,8 @@ import ConfirmDialog from '../ui/ConfirmDialog'
 import LoadingScreen from '../ui/LoadingScreen'
 import ReservationStatusChip from './ReservationStatusChip'
 import ContactInfo from './ContactInfo'
+import HoldRing from './HoldRing'
+import LivePill from '../ui/LivePill'
 import { useAuth } from '../../hooks/useAuth'
 import { useOwnerReservations } from '../../hooks/useReservations'
 import { useNow } from '../../hooks/useNow'
@@ -16,7 +18,7 @@ import {
   rejectReservation,
 } from '../../services/reservationService'
 import { formatDateTime } from '../../utils/format'
-import { closureNote, isOpen, isPastExpiry, timeLeft } from '../../utils/reservationHelpers'
+import { closureNote, isOpen, isPastExpiry } from '../../utils/reservationHelpers'
 
 // What each confirmation dialog says and does.
 const dialogs = {
@@ -75,7 +77,7 @@ function RequestCard({ reservation, now, onAction }) {
       <div className="flex flex-wrap items-center gap-2">
         <ReservationStatusChip status={reservation.status} />
         {reservation.status === 'accepted' && !past && (
-          <span className="text-xs font-semibold text-ink">{timeLeft(reservation.expiresAt, now)}</span>
+          <HoldRing reservation={reservation} now={now} />
         )}
       </div>
 
@@ -105,16 +107,16 @@ function RequestCard({ reservation, now, onAction }) {
         <div className="mt-4 flex flex-wrap gap-2">
           {reservation.status === 'pending' && (
             <>
-              <Button onClick={() => onAction('accept', reservation)}>Accept Request</Button>
-              <Button variant="outline" onClick={() => onAction('reject', reservation)}>
+              <Button variant="success" onClick={() => onAction('accept', reservation)}>Accept Request</Button>
+              <Button variant="dangerOutline" onClick={() => onAction('reject', reservation)}>
                 Reject Request
               </Button>
             </>
           )}
           {reservation.status === 'accepted' && (
             <>
-              <Button onClick={() => onAction('complete', reservation)}>Mark as Rented</Button>
-              <Button variant="outline" onClick={() => onAction('cancel', reservation)}>
+              <Button variant="success" onClick={() => onAction('complete', reservation)}>Mark as Rented</Button>
+              <Button variant="dangerOutline" onClick={() => onAction('cancel', reservation)}>
                 Cancel Reservation
               </Button>
             </>
@@ -157,8 +159,9 @@ export default function OwnerReservations() {
 
   return (
     <section className="mt-10" aria-labelledby="reservations-heading">
-      <h2 id="reservations-heading" className="text-2xl">
+      <h2 id="reservations-heading" className="flex flex-wrap items-center gap-3 text-2xl">
         Reservations
+        <LivePill />
       </h2>
       <p className="mt-1 text-sm text-charcoal/80">
         People who asked to view your places. Accepting holds a listing for 72 hours.
@@ -215,6 +218,7 @@ export default function OwnerReservations() {
         open={Boolean(dialog)}
         title={current?.title ?? ''}
         confirmLabel={current?.confirmLabel}
+        confirmVariant={dialog && ['reject', 'cancel'].includes(dialog.kind) ? 'danger' : 'success'}
         busy={busy}
         onConfirm={confirm}
         onCancel={() => setDialog(null)}

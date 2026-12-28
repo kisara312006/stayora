@@ -3,6 +3,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { Menu, X, Search } from 'lucide-react'
 import logoWhite from '../../assets/logo/logo-horizontal-white.png'
 import Button from '../ui/Button'
+import AiButton from '../ui/AiButton'
 import Container from '../ui/Container'
 import ThemeToggle from '../ui/ThemeToggle'
 import ProfileMenu from './ProfileMenu'
@@ -18,11 +19,7 @@ const navLinks = [
 ]
 
 const linkClass = ({ isActive }) =>
-  `rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-    isActive
-      ? 'text-gold underline decoration-2 underline-offset-8'
-      : 'text-white/85 hover:text-white'
-  }`
+  `nav-link rounded-full px-3.5 py-2 text-sm font-medium ${isActive ? 'nav-link-active' : ''}`
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
@@ -41,7 +38,7 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-50 bg-navy shadow-md">
+    <header className="glass-nav sticky top-0 z-50">
       <Container>
         <nav aria-label="Main" className="flex h-16 items-center justify-between">
           <Link to="/" aria-label="Stayora home" onClick={closeMenu}>
@@ -73,6 +70,7 @@ export default function Navbar() {
                 </Button>
               </>
             )}
+            <AiButton compact />
             <Button to="/explore" variant="gold">
               <Search className="h-4 w-4" aria-hidden="true" />
               Find Accommodation
@@ -88,7 +86,7 @@ export default function Navbar() {
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? 'Close menu' : 'Open menu'}
-              className="rounded-lg p-2 text-white hover:bg-white/10"
+              className="rounded-full p-2 text-white hover:bg-white/10"
             >
               {open ? (
                 <X className="h-6 w-6" aria-hidden="true" />
@@ -102,17 +100,12 @@ export default function Navbar() {
 
       {/* Mobile menu panel */}
       {open && (
-        <div id="mobile-menu" className="border-t border-white/10 bg-navy xl:hidden">
+        <div id="mobile-menu" className="glass-nav-panel border-t border-white/10 xl:hidden">
           <Container className="py-4">
             <ul className="flex flex-col gap-1">
               {navLinks.map((item) => (
                 <li key={item.to}>
-                  <NavLink
-                    to={item.to}
-                    end={item.end}
-                    className={linkClass}
-                    onClick={closeMenu}
-                  >
+                  <NavLink to={item.to} end={item.end} className={linkClass} onClick={closeMenu}>
                     {item.label}
                   </NavLink>
                 </li>
@@ -124,12 +117,12 @@ export default function Navbar() {
                       My account
                     </NavLink>
                   </li>
-                                    <li>
+                  <li>
                     <NavLink to="/messages" className={linkClass} onClick={closeMenu}>
                       Messages
                     </NavLink>
                   </li>
-                                    <li>
+                  <li>
                     <NavLink to="/reservations" className={linkClass} onClick={closeMenu}>
                       My reservations
                     </NavLink>
@@ -159,33 +152,20 @@ export default function Navbar() {
             </ul>
             <div className="mt-4 flex flex-col gap-3 sm:flex-row">
               {user ? (
-                <Button
-                  variant="outlineLight"
-                  onClick={handleLogout}
-                  className="sm:flex-1"
-                >
+                <Button variant="outlineLight" onClick={handleLogout} className="sm:flex-1">
                   Log out
                 </Button>
               ) : (
-                <Button
-                  to="/register"
-                  variant="outlineLight"
-                  onClick={closeMenu}
-                  className="sm:flex-1"
-                >
+                <Button to="/register" variant="outlineLight" onClick={closeMenu} className="sm:flex-1">
                   Register
                 </Button>
               )}
-              <Button
-                to="/explore"
-                variant="gold"
-                onClick={closeMenu}
-                className="sm:flex-1"
-              >
+              <Button to="/explore" variant="gold" onClick={closeMenu} className="sm:flex-1">
                 <Search className="h-4 w-4" aria-hidden="true" />
                 Find Accommodation
               </Button>
             </div>
+            <AiButton className="mt-3 w-full" onClick={closeMenu} />
           </Container>
         </div>
       )}

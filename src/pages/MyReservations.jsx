@@ -7,12 +7,14 @@ import ConfirmDialog from '../components/ui/ConfirmDialog'
 import LoadingScreen from '../components/ui/LoadingScreen'
 import ReservationStatusChip from '../components/reservations/ReservationStatusChip'
 import ContactInfo from '../components/reservations/ContactInfo'
+import HoldRing from '../components/reservations/HoldRing'
+import LivePill from '../components/ui/LivePill'
 import { useAuth } from '../hooks/useAuth'
 import { useFinderReservations } from '../hooks/useReservations'
 import { useNow } from '../hooks/useNow'
 import { cancelReservation } from '../services/reservationService'
 import { formatDateTime } from '../utils/format'
-import { closureNote, isOpen, isPastExpiry, timeLeft } from '../utils/reservationHelpers'
+import { closureNote, isOpen, isPastExpiry } from '../utils/reservationHelpers'
 
 function FinderCard({ reservation, now }) {
   const [confirming, setConfirming] = useState(false)
@@ -39,7 +41,7 @@ function FinderCard({ reservation, now }) {
       <div className="flex flex-wrap items-center gap-2">
         <ReservationStatusChip status={reservation.status} />
         {reservation.status === 'accepted' && !past && (
-          <span className="text-xs font-semibold text-ink">Expires in: {timeLeft(reservation.expiresAt, now)}</span>
+          <HoldRing reservation={reservation} now={now} />
         )}
       </div>
 
@@ -77,7 +79,7 @@ function FinderCard({ reservation, now }) {
 
       {isOpen(reservation) && !past && (
         <div className="mt-4">
-          <Button variant="outline" disabled={busy} onClick={() => setConfirming(true)}>
+          <Button variant="dangerOutline" disabled={busy} onClick={() => setConfirming(true)}>
             {reservation.status === 'pending' ? 'Cancel request' : 'Cancel Reservation'}
           </Button>
         </div>
@@ -92,6 +94,7 @@ function FinderCard({ reservation, now }) {
         open={confirming}
         title="Cancel this reservation?"
         confirmLabel="Yes, cancel it"
+        confirmVariant="danger"
         busy={busy}
         onConfirm={handleCancel}
         onCancel={() => setConfirming(false)}
@@ -112,7 +115,10 @@ export default function MyReservations() {
 
   return (
     <Container className="max-w-3xl py-10">
-      <h1 className="text-3xl">My reservations</h1>
+      <h1 className="flex flex-wrap items-center gap-3 text-3xl">
+        My reservations
+        <LivePill />
+      </h1>
       <p className="mt-1 text-charcoal/80">
         Requests to view places. An accepted reservation holds the place for 72 hours. No payment is taken
         through Stayora.

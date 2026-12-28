@@ -1,23 +1,22 @@
+import Chip from '../ui/Chip'
 import { listingStatusKey } from '../../utils/ownerStatus'
 
 const styles = {
-  draft: { label: 'Draft', classes: 'bg-taupe text-charcoal' },
-  pending: { label: 'In review', classes: 'bg-gold/40 text-ink' },
-  changesRequested: { label: 'Changes requested', classes: 'bg-gold/40 text-ink' },
-  live: { label: 'Live', classes: 'bg-navy/10 text-ink' },
-  Deactivated: { label: 'Deactivated', classes: 'bg-taupe text-charcoal' },
-  rejected: { label: 'Rejected', classes: 'bg-taupe text-danger' },
-  archived: { label: 'Archived', classes: 'bg-taupe text-charcoal' },
-  removed: { label: 'Removed', classes: 'bg-taupe text-danger' },
+  draft: { label: 'Draft', tone: 'neutral' },
+  pending: { label: 'In review', tone: 'warn' },
+  changesRequested: { label: 'Changes requested', tone: 'orange' },
+  live: { label: 'Live', tone: 'ok', live: true },
+  paused: { label: 'Deactivated', tone: 'neutral' },
+  rejected: { label: 'Rejected', tone: 'bad' },
+  archived: { label: 'Archived', tone: 'neutral' },
+  removed: { label: 'Removed', tone: 'bad' },
 }
 
 export default function StatusChip({ listing }) {
   const style = styles[listingStatusKey(listing)] ?? styles.draft
   return (
-    <span
-      className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${style.classes}`}
-    >
+    <Chip tone={style.tone} live={style.live}>
       {style.label}
-    </span>
+    </Chip>
   )
 }

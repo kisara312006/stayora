@@ -1,23 +1,20 @@
+import Chip from '../ui/Chip'
 import { statusLabel } from '../../utils/reservationHelpers'
 
-const styles = {
-  pending: 'bg-gold/40 text-ink',
-  accepted: 'bg-navy text-white dark:bg-gold dark:text-navy',
-  rejected: 'bg-taupe text-danger',
-  cancelled_by_finder: 'bg-taupe text-charcoal',
-  cancelled_by_owner: 'bg-taupe text-charcoal',
-  expired: 'bg-taupe text-charcoal',
-  completed: 'bg-navy/10 text-ink',
+const tones = {
+  pending: 'warn', // yellow: waiting
+  accepted: 'ok', // green: good news
+  rejected: 'bad', // red
+  cancelled_by_finder: 'orange',
+  cancelled_by_owner: 'orange',
+  expired: 'neutral',
+  completed: 'info', // blue: finished
 }
 
 export default function ReservationStatusChip({ status }) {
   return (
-    <span
-      className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-        styles[status] ?? 'bg-taupe text-charcoal'
-      }`}
-    >
+    <Chip tone={tones[status] ?? 'neutral'} live={status === 'accepted'}>
       {statusLabel(status)}
-    </span>
+    </Chip>
   )
 }

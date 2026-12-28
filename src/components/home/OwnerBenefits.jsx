@@ -26,7 +26,7 @@ export default function OwnerBenefits() {
           subtitle="Publish your property and connect with people looking for a place like yours."
         />
         <div className="mt-10 grid gap-6 lg:grid-cols-2">
-          <div className="rounded-2xl border border-taupe bg-surface p-6 shadow-sm">
+          <div className="lift rounded-2xl border border-taupe bg-surface p-6 shadow-sm">
             <h3 className="text-xl">Benefits</h3>
             <ul className="mt-4 space-y-3 text-charcoal/90">
               {benefits.map((b) => (

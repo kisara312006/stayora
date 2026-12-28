@@ -69,12 +69,12 @@ export default function OwnerListingRow({ listing }) {
           <div className="flex flex-wrap items-center gap-2">
             <StatusChip listing={listing} />
             {reserved && (
-              <span className="rounded-full bg-gold/40 px-2.5 py-0.5 text-xs font-semibold text-ink">
+              <span className="chip chip-violet">
                 Reserved
               </span>
             )}
             {rented && (
-              <span className="rounded-full bg-navy px-2.5 py-0.5 text-xs font-semibold text-white dark:bg-gold dark:text-navy">
+              <span className="chip chip-neutral">
                 Rented
               </span>
             )}
@@ -123,7 +123,7 @@ export default function OwnerListingRow({ listing }) {
           </Button>
         )}
         {isPublished && !listing.isPaused && (
-          <Button variant="outline" disabled={busy} onClick={() => setConfirm('deactivate')}>
+          <Button variant="dangerOutline" disabled={busy} onClick={() => setConfirm('deactivate')}>
             Deactivate Listing
           </Button>
         )}
@@ -176,6 +176,7 @@ export default function OwnerListingRow({ listing }) {
         open={confirm === 'archive'}
         title="Archive this listing?"
         confirmLabel="Archive listing"
+        confirmVariant="danger"
         busy={busy}
         onConfirm={() => run(() => setListingStatus(listing.id, 'archived'))}
         onCancel={() => setConfirm(null)}
@@ -191,6 +192,7 @@ export default function OwnerListingRow({ listing }) {
         open={confirm === 'deactivate'}
         title="Deactivate this listing?"
         confirmLabel="Deactivate listing"
+        confirmVariant="danger"
         busy={busy}
         onConfirm={() => run(() => deactivateListing(listing.id))}
         onCancel={() => setConfirm(null)}

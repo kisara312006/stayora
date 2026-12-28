@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { Search, MapPin, Wallet, Sparkles } from 'lucide-react'
 import Container from '../ui/Container'
 import Button from '../ui/Button'
+import AiButton from '../ui/AiButton'
 import { inputClass, labelClass } from '../ui/formStyles'
 
 const typeOptions = [
@@ -31,7 +32,7 @@ export default function HeroSection() {
   }
 
   return (
-    <section className="bg-navy">
+    <section className="hero-liquid">
       <Container className="grid gap-10 py-14 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:py-20">
         <div>
           <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm font-medium text-gold">
@@ -121,7 +122,7 @@ export default function HeroSection() {
         </div>
 
         {/* Prominent AI entry point */}
-        <div className="rounded-3xl border border-gold/40 bg-white/5 p-6 sm:p-8">
+        <div className="glass-dark rounded-3xl p-6 sm:p-8">
           <p className="inline-flex items-center gap-2 text-sm font-semibold text-gold">
             <Sparkles className="h-4 w-4" aria-hidden="true" />
             Stayora AI
@@ -147,14 +148,7 @@ export default function HeroSection() {
             </div>
           </div>
 
-          <Button
-            to="/assistant"
-            variant="gold"
-            className="mt-6 w-full py-3 text-base"
-          >
-            <Sparkles className="h-5 w-5" aria-hidden="true" />
-            Find My Perfect Stay with AI
-          </Button>
+          <AiButton className="mt-6 w-full" />
           <p className="mt-3 text-xs text-white/60">
             The AI only recommends properties that exist in Stayora's database.{' '}
             <Link to="/explore" className="underline hover:text-gold">

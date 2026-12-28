@@ -29,9 +29,11 @@ import ListingChat from '../components/chat/ListingChat'
 import ReserveForViewing from '../components/reservations/ReserveForViewing'
 
 const availabilityStyles = {
-  available: 'bg-navy/10 text-ink',
-  limited: 'bg-gold/40 text-ink',
-  full: 'bg-taupe text-charcoal',
+  available: 'chip chip-ok',
+  limited: 'chip chip-warn',
+  full: 'chip chip-bad',
+  reserved: 'chip chip-violet',
+  rented: 'chip chip-neutral',
 }
 
 function Section({ title, children }) {
@@ -103,17 +105,17 @@ function ListingView({ listing }) {
       </Link>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <span className="rounded-full bg-navy px-3 py-1 text-xs font-semibold text-white">
+        <span className="chip chip-info">
           {propertyTypeLabel(listing.propertyType)}
         </span>
         {listing.verified && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-gold/30 px-3 py-1 text-xs font-semibold text-ink">
+          <span className="chip chip-ok">
             <BadgeCheck className="h-4 w-4" aria-hidden="true" />
             Verified listing
           </span>
         )}
         {listing.isDemo && (
-          <span className="rounded-full bg-gold px-3 py-1 text-xs font-semibold text-navy">
+          <span className="chip chip-accent">
             Demo data
           </span>
         )}
