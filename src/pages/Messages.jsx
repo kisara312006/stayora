@@ -5,6 +5,7 @@ import Button from '../components/ui/Button'
 import Alert from '../components/ui/Alert'
 import LoadingScreen from '../components/ui/LoadingScreen'
 import ChatThread from '../components/chat/ChatThread'
+import LivePill from '../components/ui/LivePill'
 import { useAuth } from '../hooks/useAuth'
 import { useMyConversations } from '../hooks/useChat'
 import { counterpartName, formatChatTime, isUnread } from '../utils/chatHelpers'
@@ -17,7 +18,10 @@ export default function Messages() {
 
   return (
     <Container className="max-w-6xl py-10">
-      <h1 className="text-3xl">Messages</h1>
+      <h1 className="flex flex-wrap items-center gap-3 text-3xl">
+        Messages
+        <LivePill />
+      </h1>
       <p className="mt-1 text-charcoal/80">
         Chats about listings. Never send money or ID documents in a chat.
       </p>
@@ -84,7 +88,7 @@ export default function Messages() {
                         {chat.lastMessage}
                       </p>
                       {unread && (
-                        <span className="mt-1 inline-block rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold text-navy">
+                        <span className="chip chip-accent mt-1">
                           New
                         </span>
                       )}

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Sparkles, MessageCircle } from 'lucide-react'
 import Container from '../ui/Container'
-import Button from '../ui/Button'
+import AiButton from '../ui/AiButton'
 
 // These are EXAMPLES of how to talk to the assistant. They do not mean
 // that any particular property exists or is available.
@@ -33,13 +33,10 @@ export default function AiPromoSection() {
             <li>✔ Recommends only properties stored in Stayora</li>
             <li>✔ Explains every match, and says so when nothing fits</li>
           </ul>
-          <Button to="/assistant" className="mt-7">
-            <Sparkles className="h-4 w-4" aria-hidden="true" />
-            Find My Perfect Stay with AI
-          </Button>
+          <AiButton className="mt-7" />
         </div>
 
-        <div className="rounded-3xl bg-cream p-6 sm:p-8">
+        <div className="bg-surface rounded-3xl border border-taupe p-6 sm:p-8">
           <h3 className="flex items-center gap-2 text-lg">
             <MessageCircle className="h-5 w-5 text-gold" aria-hidden="true" />
             Try asking something like…

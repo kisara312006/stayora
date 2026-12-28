@@ -5,7 +5,7 @@ export default function CtaSection() {
   return (
     <section className="pb-16">
       <Container>
-        <div className="rounded-3xl bg-navy px-6 py-12 text-center sm:px-12">
+        <div className="hero-liquid rounded-3xl px-6 py-12 text-center sm:px-12">
           <h2 className="text-3xl text-white sm:text-4xl">
             Ready to find your perfect stay?
           </h2>
