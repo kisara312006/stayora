@@ -16,6 +16,13 @@ const tileTone = {
   'Need attention': 'text-danger',
 }
 
+const tileTone = {
+  Live: 'text-ok',
+  'In review': 'text-warn',
+  Drafts: 'text-charcoal',
+  'Need attention': 'text-danger',
+}
+
 export default function OwnerDashboard() {
   const { user, profile } = useAuth()
   const location = useLocation()
