@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
+  CalendarCheck,
   ChevronDown,
   LayoutDashboard,
   LogOut,
@@ -94,6 +95,10 @@ export default function ProfileMenu() {
                 {unreadCount}
               </span>
             )}
+          </Link>
+                    <Link to="/reservations" onClick={() => setOpen(false)} className={itemClass}>
+            <CalendarCheck className="h-4 w-4 text-gold" aria-hidden="true" />
+            My reservations
           </Link>
           {profile?.role === 'owner' && (
             <Link to="/owner" onClick={() => setOpen(false)} className={itemClass}>

@@ -138,6 +138,8 @@ service cloud.firestore {
         && request.resource.data.verified == false
         && request.resource.data.featured == false
         && request.resource.data.isDemo == false
+        && !('availabilityStatus' in request.resource.data)
+        && !('activeReservationId' in request.resource.data)
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time
         && validListing(request.resource.data);
@@ -148,7 +150,7 @@ service cloud.firestore {
         && resource.data.status != 'removed'
         && !changedKeys().hasAny([
           'ownerId', 'verified', 'featured', 'isDemo', 'createdAt',
-          'publishedAt', 'moderationNote'
+          'publishedAt', 'moderationNote', 'availabilityStatus', 'activeReservationId'
         ])
         && request.resource.data.updatedAt == request.time
         && validListing(request.resource.data)
@@ -160,7 +162,7 @@ service cloud.firestore {
           || (resource.data.status == 'published'
               && request.resource.data.status == 'published'
               && changedKeys().hasOnly([
-                   'availableRooms', 'availabilityUpdatedAt', 'isPaused', 'updatedAt'
+                   'availableRooms', 'availabilityUpdatedAt', 'updatedAt'
                  ])
               && request.resource.data.availabilityUpdatedAt == request.time)
         );
@@ -377,6 +379,16 @@ service cloud.firestore {
         // Messages can never be edited or deleted from the browser.
         allow update, delete: if false;
       }
+    }
+
+        // ---------- reservations ----------
+    // Written ONLY by trusted server code (Netlify Functions with the Admin SDK).
+    match /reservations/{reservationId} {
+      allow read: if (isSignedIn()
+          && (resource.data.finderId == request.auth.uid
+              || resource.data.ownerId == request.auth.uid))
+        || isAdmin();
+      allow write: if false;
     }
 
     // Any collection not listed above is denied by default.

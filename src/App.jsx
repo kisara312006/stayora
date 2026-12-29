@@ -14,6 +14,7 @@ import Profile from './pages/Profile'
 import OwnerDashboard from './pages/OwnerDashboard'
 import OwnerListingEditor from './pages/OwnerListingEditor'
 import Messages from './pages/Messages'
+import MyReservations from './pages/MyReservations'
 import NotFound from './pages/NotFound'
 import PlaceholderPage from './pages/PlaceholderPage'
 import FirebaseCheck from './pages/FirebaseCheck'
@@ -68,6 +69,15 @@ export default function App() {
           element={
             <ProtectedRoute role="owner">
               <OwnerListingEditor />
+            </ProtectedRoute>
+          }
+        />
+
+                <Route
+          path="reservations"
+          element={
+            <ProtectedRoute>
+              <MyReservations />
             </ProtectedRoute>
           }
         />
