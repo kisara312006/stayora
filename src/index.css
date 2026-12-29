@@ -30,6 +30,9 @@
 }
 
 :root {
+  /* the light that follows the pointer on glass panels (tune these two) */
+  --sheen-rgb: 213, 185, 140; /* soft gold */
+  --sheen-a: 0.2; /* 0 = off, 0.2 = soft, 0.4 = strong */
   --glass-hi: rgba(255, 255, 255, 0.5);
   --glass-edge: rgba(255, 255, 255, 0.78);
   --glass-edge-low: rgba(255, 255, 255, 0.22);
@@ -45,6 +48,8 @@
 
 /* Dark mode: neutrals change, navy and gold stay. */
 :root.dark {
+  --sheen-rgb: 255, 255, 255;
+  --sheen-a: 0.09;
   --color-cream: #0a1424;
   --color-taupe: #34496a;
   --color-charcoal: #e8e3d9;
@@ -196,7 +201,7 @@
   -webkit-backdrop-filter: blur(18px) saturate(165%);
   backdrop-filter: blur(18px) saturate(165%);
   background-image:
-    radial-gradient(280px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, calc(0.4 * var(--sheen))), transparent 70%),
+    radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), rgba(var(--sheen-rgb), calc(var(--sheen-a) * var(--sheen))), transparent 70%),
     linear-gradient(140deg, var(--glass-hi), transparent 58%);
   box-shadow:
     var(--tw-ring-offset-shadow, 0 0 #0000),
